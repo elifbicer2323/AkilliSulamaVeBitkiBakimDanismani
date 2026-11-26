@@ -49,6 +49,7 @@ public class PlanController : Controller
     public async Task<IActionResult> Takvim()
     {
         var takvim = await _servis.KullaniciTakvimiAsync(KullaniciId, 7);
+        ViewBag.HavaMesaji = _servis.SonHavaMesaji;   // "Hava durumu alınamadı" gibi mesajlar
         return View(takvim);
     }
 }

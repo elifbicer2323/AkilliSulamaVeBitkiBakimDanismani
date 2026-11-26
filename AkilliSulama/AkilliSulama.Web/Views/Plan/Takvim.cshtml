@@ -2,10 +2,21 @@
 @{
     ViewData["Title"] = "Takvimim";
     var tr = new System.Globalization.CultureInfo("tr-TR");
+    var havaMesaji = ViewBag.HavaMesaji as string;
 }
 
 <h2 class="mb-1">Takvimim</h2>
 <p class="text-muted">Önümüzdeki 7 günün sulama ve gübreleme işleri (bütün parselleriniz).</p>
+
+@* HAVA DURUMU DURUMU: API başarısızsa uyarı, başarılıysa bilgi *@
+@if (!string.IsNullOrEmpty(havaMesaji))
+{
+    <div class="alert alert-warning py-2">⚠️ @havaMesaji</div>
+}
+else if (Model.Any())
+{
+    <div class="alert alert-info py-2">☁️ Takvim, parsellerinizin konumuna göre <strong>hava durumu tahminiyle</strong> güncellendi.</div>
+}
 
 @if (!Model.Any())
 {
@@ -20,11 +31,32 @@ else
             <tbody>
                 @foreach (var o in gun)
                 {
-                    <tr class="@(o.Tur == "Gübreleme" ? "table-warning" : "")">
+                    bool ertelendi = o.Tur == "Sulama (ertelendi)";
+                    string satirRengi = o.Tur == "Gübreleme" ? "table-warning"
+                                      : ertelendi ? "table-info"
+                                      : o.HavaNotu != null ? "table-danger" : "";
+                    string ikon = o.Tur == "Gübreleme" ? "🌱" : ertelendi ? "🌧" : "💧";
+
+                    <tr class="@satirRengi">
                         <td style="width:80px">@o.Saat.ToString("HH:mm")</td>
-                        <td style="width:140px">@(o.Tur == "Sulama" ? "💧" : "🌱") @o.Tur</td>
-                        <td>@o.BitkiAd <span class="text-muted">(@o.ParselAd)</span></td>
-                        <td class="text-end">@o.Miktar</td>
+                        <td style="width:170px">@ikon @o.Tur</td>
+                        <td>
+                            @o.BitkiAd <span class="text-muted">(@o.ParselAd)</span>
+                            @if (o.HavaNotu != null)
+                            {
+                                <div class="small">@o.HavaNotu</div>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (ertelendi)
+                            {
+                                <s class="text-muted">@o.Miktar</s>
+                            }
+                            else
+                            {
+                                @o.Miktar
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

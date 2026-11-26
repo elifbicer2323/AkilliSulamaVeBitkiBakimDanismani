@@ -97,6 +97,17 @@
 </div>
 
 <h4 class="mt-2">Önümüzdeki 14 gün</h4>
+
+@* HAVA DURUMU DURUMU *@
+@if (!string.IsNullOrEmpty(Model.HavaMesaji))
+{
+    <div class="alert alert-warning py-2">⚠️ @Model.HavaMesaji</div>
+}
+else if (Model.Takvim.Any())
+{
+    <div class="alert alert-info py-2">☁️ İlk 5 gün, parselin konumuna göre <strong>hava durumu tahminiyle</strong> güncellendi.</div>
+}
+
 @if (!Model.Takvim.Any())
 {
     <p class="text-muted">Aktif plan olmadığı için takvim yok.</p>
@@ -104,15 +115,31 @@
 else
 {
     <table class="table table-sm">
-        <thead><tr><th>Tarih</th><th>Saat</th><th>İşlem</th><th>Miktar</th></tr></thead>
+        <thead><tr><th>Tarih</th><th>Saat</th><th>İşlem</th><th>Miktar</th><th>Hava durumu</th></tr></thead>
         <tbody>
             @foreach (var o in Model.Takvim)
             {
-                <tr class="@(o.Tur == "Gübreleme" ? "table-warning" : "")">
+                bool ertelendi = o.Tur == "Sulama (ertelendi)";
+                string satirRengi = o.Tur == "Gübreleme" ? "table-warning"
+                                  : ertelendi ? "table-info"
+                                  : o.HavaNotu != null ? "table-danger" : "";
+                string ikon = o.Tur == "Gübreleme" ? "🌱" : ertelendi ? "🌧" : "💧";
+
+                <tr class="@satirRengi">
                     <td>@o.Tarih.ToString("dd MMMM dddd", tr)</td>
                     <td>@o.Saat.ToString("HH:mm")</td>
-                    <td>@(o.Tur == "Sulama" ? "💧" : "🌱") @o.Tur</td>
-                    <td>@o.Miktar</td>
+                    <td>@ikon @o.Tur</td>
+                    <td>
+                        @if (ertelendi)
+                        {
+                            <s class="text-muted">@o.Miktar</s>
+                        }
+                        else
+                        {
+                            @o.Miktar
+                        }
+                    </td>
+                    <td class="small">@o.HavaNotu</td>
                 </tr>
             }
         </tbody>

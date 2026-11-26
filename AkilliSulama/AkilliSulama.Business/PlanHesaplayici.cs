@@ -12,8 +12,7 @@ public record PlanOnerisi(
     List<string> UygulananKurallar);
 
 // Takvimdeki bir satır: hangi gün, ne yapılacak, ne kadar
-public record TakvimOlayi(DateTime Tarih, TimeOnly Saat, string Tur, string BitkiAd, string ParselAd, string Miktar);
-
+public record TakvimOlayi(DateTime Tarih, TimeOnly Saat, string Tur, string BitkiAd, string ParselAd, string Miktar, string? HavaNotu = null);
 // KURAL TABANLI PLAN: bitki türü + toprak + mevsim -> sulama/gübre planı
 public static class PlanHesaplayici
 {
@@ -92,5 +91,27 @@ public static class PlanHesaplayici
                 liste.Add(new TakvimOlayi(gun, plan.SulamaSaati, "Gübreleme", bitkiAd, parselAd, $"{plan.GubreMiktariGram:0.#} g"));
         }
         return liste;
+    }
+
+    // HAVA DURUMU KURALI (9. hafta): yağış ve sıcaklığa göre takvimi günceller
+    public static List<TakvimOlayi> HavayaGoreUyarla(List<TakvimOlayi> olaylar,
+        Dictionary<DateOnly, GunlukHava> hava, double yagisEsigi, double sicakEsigi)
+    {
+        return olaylar.Select(o =>
+        {
+            // Gübreleme veya tahmini olmayan gün: değişmez
+            if (o.Tur != "Sulama" || !hava.TryGetValue(DateOnly.FromDateTime(o.Tarih), out var h))
+                return o;
+
+            // Yağmur yeterliyse sulamayı ertele
+            if (h.YagisMm >= yagisEsigi)
+                return o with { Tur = "Sulama (ertelendi)", HavaNotu = $"🌧 {h.YagisMm} mm yağış bekleniyor, sulamaya gerek yok." };
+
+            // Çok sıcaksa suyu %20 artır
+            if (h.MaxSicaklik >= sicakEsigi && decimal.TryParse(o.Miktar.Replace("L", "").Trim(), out var litre))
+                return o with { Miktar = $"{litre * 1.2m:0.#} L", HavaNotu = $"🌡 {h.MaxSicaklik}°C bekleniyor, su %20 artırıldı." };
+
+            return o;
+        }).ToList();
     }
 }

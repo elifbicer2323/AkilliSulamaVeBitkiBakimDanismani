@@ -2,6 +2,15 @@ using AkilliSulama.Business;
 using Microsoft.AspNetCore.Authentication.Cookies;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddIsKatmani(builder.Configuration.GetConnectionString("AkilliSulamaDb")!);
+// Hava durumu API ayarları (ApiKey User Secrets'tan gelir, koda yazılmaz)
+var havaAyar = builder.Configuration.GetSection("HavaDurumu").Get<HavaDurumuAyarlari>()
+               ?? new HavaDurumuAyarlari();
+builder.Services.AddSingleton(havaAyar);
+builder.Services.AddHttpClient<IHavaDurumuServisi, HavaDurumuServisi>(c =>
+{
+    c.BaseAddress = new Uri(havaAyar.BaseUrl);
+    c.Timeout = TimeSpan.FromSeconds(havaAyar.ZamanAsimiSaniye);   // zaman aşımı
+});
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
