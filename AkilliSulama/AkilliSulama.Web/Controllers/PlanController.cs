@@ -9,7 +9,13 @@ namespace AkilliSulama.Web.Controllers;
 public class PlanController : Controller
 {
     private readonly PlanServisi _servis;
-    public PlanController(PlanServisi servis) => _servis = servis;
+    private readonly BakimOnerisiServisi _oneriServis;
+
+    public PlanController(PlanServisi servis, BakimOnerisiServisi oneriServis)
+    {
+        _servis = servis;
+        _oneriServis = oneriServis;
+    }
 
     private int KullaniciId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -51,5 +57,14 @@ public class PlanController : Controller
         var takvim = await _servis.KullaniciTakvimiAsync(KullaniciId, 7);
         ViewBag.HavaMesaji = _servis.SonHavaMesaji;   // "Hava durumu alınamadı" gibi mesajlar
         return View(takvim);
+    }
+
+    // /Plan/YapayZekaOnerisi/5 -> yapay zekâ ile kişisel bakım önerisi
+    public async Task<IActionResult> YapayZekaOnerisi(int id)
+    {
+        var oneri = await _oneriServis.OneriUretAsync(id, KullaniciId);
+        if (oneri is null) return NotFound();   // başkasının bitkisi de "bulunamadı"
+        ViewBag.BitkiId = id;
+        return View(oneri);
     }
 }

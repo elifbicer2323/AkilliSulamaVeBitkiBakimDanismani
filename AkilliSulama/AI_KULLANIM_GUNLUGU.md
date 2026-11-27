@@ -19,3 +19,33 @@ Bu projede yapay zekâyı (Claude) bir öğretmen/rehber gibi kullandım: adıml
 ## Kurallar
 - Gerçek kişi verisi kullanılmadı, tüm örnek veriler sentetiktir (KVKK).
 - Anlamadığım hiçbir kodu projeye eklemedim.
+- 
+## Hafta 10 – Yapay Zekâ Bileşeni: Kişisel Bakım Önerisi
+
+**Kullanılan model:** Google Gemini (`gemini-flash-lite-latest`), REST API, ücretsiz katman
+**Amaç:** Bitki, toprak, mevsim, aktif plan ve hava tahmini verisine göre kişisel bakım önerisi üretmek.
+
+**İstem (prompt) tasarımı – sistem talimatı:**
+- Sadece verilen verileri kullan, veri uydurma.
+- Su miktarı kural tabanlı değerin %50–150'si arasında olmalı.
+- Sulama aralığı 1–7 gün, sulama saati 05:00–10:00 veya 17:00–21:00.
+- Yağış bekleniyorsa dikkate al, gerekçede belirt.
+- Cevabı SADECE JSON formatında ver: ozet, suLitre, kacGundeBir, sulamaSaati, gerekceler, bakimIpuclari.
+
+**Kullanıcı mesajı (veri):** Bitki adı/türü/adedi, ekim tarihi, güneş ihtiyacı, parsel ve toprak türü,
+bugünün tarihi, kural tabanlı öneri, aktif plan ve 5 günlük hava tahmini (yağış, en yüksek sıcaklık).
+
+**Örnek çıktı (27.11.2026, Domates – Arka Bahçe):**
+"Önümüzdeki günlerde yağış beklendiği için sulama planı güncellenmiştir." → 4 günde bir, 15 L, saat 08:00.
+Doğrulamayı geçti (15 L, 30 L'nin %50'si; saat izinli aralıkta).
+
+**Çıktı doğrulama ve hata yönetimi:**
+- AI çıktısı körlemesine kullanılmıyor: JSON formatı, özet, su aralığı, sulama aralığı, saat ve gerekçe kodla kontrol ediliyor.
+- Doğrulama geçmezse, API hata verirse veya zaman aşımı olursa kural tabanlı öneri gösteriliyor ve nedeni yazılıyor.
+
+**Karşılaşılan sorun:** İlk denenen `gemini-4-hydrogen` modeli uzun "düşündüğü" için zaman aşımına düştü
+(sistem doğru şekilde kural tabanlı yedeğe geçti). Daha hafif `gemini-flash-lite-latest` modeline geçilerek çözüldü.
+
+**Şeffaflık/etik:** Ekranda önerinin yapay zekâ tarafından üretildiği belirtiliyor; modele gönderilen istem
+ve ham cevap kullanıcıya açık. Modele sadece sentetik (test) veri gönderiliyor, kişisel veri yok (KVKK).
+API anahtarı User Secrets'ta, depoda değil.

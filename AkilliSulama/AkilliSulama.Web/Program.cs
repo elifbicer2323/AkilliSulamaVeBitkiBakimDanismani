@@ -12,6 +12,17 @@ builder.Services.AddHttpClient<IHavaDurumuServisi, HavaDurumuServisi>(c =>
     c.Timeout = TimeSpan.FromSeconds(havaAyar.ZamanAsimiSaniye);   // zaman aşımı
 });
 
+// Yapay zekâ (Gemini) ayarları (ApiKey User Secrets'tan gelir, koda yazılmaz)
+var aiAyar = builder.Configuration.GetSection("YapayZeka").Get<YapayZekaAyarlari>()
+             ?? new YapayZekaAyarlari();
+builder.Services.AddSingleton(aiAyar);
+builder.Services.AddHttpClient<IYapayZekaServisi, GeminiServisi>(c =>
+{
+    c.BaseAddress = new Uri(aiAyar.BaseUrl);
+    c.Timeout = TimeSpan.FromSeconds(aiAyar.ZamanAsimiSaniye);
+});
+builder.Services.AddScoped<BakimOnerisiServisi>();
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 // OTURUM YÖNETİMİ: Cookie tabanlı kimlik doğrulama

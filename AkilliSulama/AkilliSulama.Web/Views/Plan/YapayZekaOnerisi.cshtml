@@ -1,0 +1,62 @@
+﻿@model AkilliSulama.Business.BakimOnerisi
+@{
+    ViewData["Title"] = "Yapay Zekâ Bakım Önerisi";
+}
+
+<a asp-action="Bitki" asp-route-id="@ViewBag.BitkiId">&larr; Plana dön</a>
+<h2 class="mt-2 mb-3">🤖 Kişisel Bakım Önerisi</h2>
+
+@if (Model.YapayZekaUretti)
+{
+    <div class="alert alert-info py-2">
+        🤖 Bu öneri <strong>yapay zekâ (Google Gemini)</strong> tarafından üretildi ve sistem kurallarına göre
+        <strong>doğrulandı</strong>. Uygulamadan önce kendi gözleminizle karşılaştırın.
+    </div>
+}
+else
+{
+    <div class="alert alert-warning py-2">⚠️ @Model.Not</div>
+}
+
+<div class="card mb-3 @(Model.YapayZekaUretti ? "border-primary" : "border-secondary")">
+    <div class="card-header @(Model.YapayZekaUretti ? "bg-primary text-white" : "")">
+        @(Model.YapayZekaUretti ? "Yapay zekâ önerisi" : "Kural tabanlı öneri (yedek)")
+    </div>
+    <div class="card-body">
+        <p class="lead">@Model.Ozet</p>
+        <p class="mb-1"><strong>Sulama:</strong> @Model.KacGundeBir günde bir, @Model.SuLitre.ToString("0.#") L, saat @Model.SulamaSaati</p>
+
+        <h6 class="mt-3">Gerekçe</h6>
+        <ul>
+            @foreach (var g in Model.Gerekceler)
+            {
+                <li>@g</li>
+            }
+        </ul>
+
+        @if (Model.BakimIpuclari.Any())
+        {
+            <h6>Bakım ipuçları</h6>
+            <ul>
+                @foreach (var i in Model.BakimIpuclari)
+                {
+                    <li>@i</li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@* ŞEFFAFLIK: modele ne gönderildi, ne döndü *@
+<details class="mb-3">
+    <summary>Modele gönderilen veriler (istem)</summary>
+    <pre class="bg-light p-2 small" style="white-space:pre-wrap">@Model.Istem</pre>
+</details>
+
+@if (Model.HamCikti != null)
+{
+    <details class="mb-3">
+        <summary>Modelin ham cevabı</summary>
+        <pre class="bg-light p-2 small" style="white-space:pre-wrap">@Model.HamCikti</pre>
+    </details>
+}
