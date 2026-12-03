@@ -13,6 +13,7 @@ public static class DataServiceExtensions
         services.AddScoped<KullaniciRepository>();
         services.AddScoped<BitkiRepository>();
         services.AddScoped<PlanRepository>();
+        services.AddScoped<UyariRepository>();
         return services;
         
     }

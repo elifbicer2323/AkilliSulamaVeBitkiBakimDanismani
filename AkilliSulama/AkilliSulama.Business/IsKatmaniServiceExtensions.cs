@@ -13,6 +13,7 @@ public static class IsKatmaniServiceExtensions
         services.AddScoped<KimlikServisi>();
         services.AddScoped<BitkiServisi>();
         services.AddScoped<PlanServisi>();
+        services.AddScoped<UyariServisi>();
         return services;
     }
 }

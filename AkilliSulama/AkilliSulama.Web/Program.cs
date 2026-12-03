@@ -23,6 +23,9 @@ builder.Services.AddHttpClient<IYapayZekaServisi, GeminiServisi>(c =>
 });
 builder.Services.AddScoped<BakimOnerisiServisi>();
 
+// 11. HAFTA: Uyarı zamanlayıcısı (arka planda her 10 dakikada bir çalışır)
+builder.Services.AddHostedService<AkilliSulama.Web.UyariZamanlayici>();
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 // OTURUM YÖNETİMİ: Cookie tabanlı kimlik doğrulama

@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@inject AkilliSulama.Business.UyariServisi UyariServisi
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -32,6 +33,17 @@
                         {
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Parsel" asp-action="Index">Parsellerim</a></li>
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Plan" asp-action="Takvim">Takvimim</a></li>
+                            var okunmamisUyari = await UyariServisi.OkunmamisSayisiAsync(
+    int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value));
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Uyari" asp-action="Index">
+                                    🔔 Uyarılar
+                                    @if (okunmamisUyari > 0)
+                                    {
+                                        <span class="badge bg-danger">@okunmamisUyari</span>
+                                    }
+                                </a>
+                            </li>
                             <li class="nav-item">
                                 <span class="nav-link text-dark">Merhaba, @User.Identity.Name (@(User.IsInRole("Yonetici") ? "Yönetici" : "Çiftçi"))</span>
                             </li>

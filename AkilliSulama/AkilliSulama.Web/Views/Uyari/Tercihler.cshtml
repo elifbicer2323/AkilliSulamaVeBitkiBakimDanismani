@@ -1,0 +1,38 @@
+﻿@model AkilliSulama.Entities.BildirimTercihi
+@{
+    ViewData["Title"] = "Bildirim Tercihlerim";
+}
+
+<a asp-action="Index">&larr; Uyarılarım</a>
+<h2 class="mt-2 mb-3">⚙️ Bildirim Tercihlerim</h2>
+
+@if (TempData["Bilgi"] is string bilgi)
+{
+    <div class="alert alert-success py-2">@bilgi</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger py-2">@hata</div>
+}
+
+<form asp-action="Tercihler" method="post" class="card card-body" style="max-width:520px">
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" name="sulama" value="true" id="sulama" checked="@Model.SulamaHatirlatma" />
+        <label class="form-check-label" for="sulama">💧 Sulama hatırlatmaları</label>
+    </div>
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" name="gubre" value="true" id="gubre" checked="@Model.GubreHatirlatma" />
+        <label class="form-check-label" for="gubre">🌱 Gübreleme hatırlatmaları</label>
+    </div>
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="yagis" value="true" id="yagis" checked="@Model.YagisUyarisi" />
+        <label class="form-check-label" for="yagis">🌧 Yağış nedeniyle ertelenen sulama uyarıları</label>
+    </div>
+
+    <label class="form-label" for="kacSaatOnce">Kaç saat önceden hatırlatılsın?</label>
+    <input class="form-control mb-1" type="number" name="kacSaatOnce" id="kacSaatOnce"
+           min="1" max="24" value="@Model.KacSaatOnce" />
+    <div class="form-text mb-3">1 ile 24 saat arasında olmalı.</div>
+
+    <button type="submit" class="btn btn-success">Kaydet</button>
+</form>

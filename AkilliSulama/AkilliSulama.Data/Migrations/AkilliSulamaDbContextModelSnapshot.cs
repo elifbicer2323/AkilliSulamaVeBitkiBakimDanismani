@@ -22,6 +22,31 @@ namespace AkilliSulama.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("AkilliSulama.Entities.BildirimTercihi", b =>
+                {
+                    b.Property<int>("KullaniciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("GubreHatirlatma")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("KacSaatOnce")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("SulamaHatirlatma")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("YagisUyarisi")
+                        .HasColumnType("bit");
+
+                    b.HasKey("KullaniciId");
+
+                    b.ToTable("BildirimTercihleri", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Tercih_Saat", "[KacSaatOnce] BETWEEN 1 AND 24");
+                        });
+                });
+
             modelBuilder.Entity("AkilliSulama.Entities.Bitki", b =>
                 {
                     b.Property<int>("BitkiId")
@@ -540,19 +565,34 @@ namespace AkilliSulama.Data.Migrations
                     b.Property<bool>("OkunduMu")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("OlayZamani")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("OlusturmaTarihi")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("SulamaPlaniId")
                         .HasColumnType("int");
 
-                    b.HasKey("UyariId");
+                    b.Property<string>("Tur")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Sulama");
 
-                    b.HasIndex("SulamaPlaniId");
+                    b.HasKey("UyariId");
 
                     b.HasIndex("KullaniciId", "OkunduMu");
 
-                    b.ToTable("Uyarilar", (string)null);
+                    b.HasIndex("SulamaPlaniId", "Tur", "OlayZamani")
+                        .IsUnique()
+                        .HasFilter("[OlayZamani] IS NOT NULL");
+
+                    b.ToTable("Uyarilar", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Uyari_Tur", "[Tur] IN (N'Sulama', N'Gübreleme', N'Yağış')");
+                        });
 
                     b.HasData(
                         new
@@ -562,7 +602,8 @@ namespace AkilliSulama.Data.Migrations
                             Mesaj = "Domatesi sulama zamanı geldi.",
                             OkunduMu = false,
                             OlusturmaTarihi = new DateTime(2026, 10, 15, 7, 0, 0, 0, DateTimeKind.Unspecified),
-                            SulamaPlaniId = 1
+                            SulamaPlaniId = 1,
+                            Tur = "Sulama"
                         },
                         new
                         {
@@ -571,7 +612,8 @@ namespace AkilliSulama.Data.Migrations
                             Mesaj = "Marulu akşam sulamayı unutma.",
                             OkunduMu = true,
                             OlusturmaTarihi = new DateTime(2026, 10, 15, 18, 0, 0, 0, DateTimeKind.Unspecified),
-                            SulamaPlaniId = 3
+                            SulamaPlaniId = 3,
+                            Tur = "Sulama"
                         },
                         new
                         {
@@ -580,8 +622,20 @@ namespace AkilliSulama.Data.Migrations
                             Mesaj = "Fesleğen için sulama günü.",
                             OkunduMu = false,
                             OlusturmaTarihi = new DateTime(2026, 10, 16, 9, 0, 0, 0, DateTimeKind.Unspecified),
-                            SulamaPlaniId = 4
+                            SulamaPlaniId = 4,
+                            Tur = "Sulama"
                         });
+                });
+
+            modelBuilder.Entity("AkilliSulama.Entities.BildirimTercihi", b =>
+                {
+                    b.HasOne("AkilliSulama.Entities.Kullanici", "Kullanici")
+                        .WithOne("BildirimTercihi")
+                        .HasForeignKey("AkilliSulama.Entities.BildirimTercihi", "KullaniciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kullanici");
                 });
 
             modelBuilder.Entity("AkilliSulama.Entities.Bitki", b =>
@@ -656,6 +710,8 @@ namespace AkilliSulama.Data.Migrations
 
             modelBuilder.Entity("AkilliSulama.Entities.Kullanici", b =>
                 {
+                    b.Navigation("BildirimTercihi");
+
                     b.Navigation("Parseller");
 
                     b.Navigation("Uyarilar");

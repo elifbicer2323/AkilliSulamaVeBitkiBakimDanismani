@@ -1,0 +1,68 @@
+﻿@model List<AkilliSulama.Entities.Uyari>
+@{
+    ViewData["Title"] = "Uyarılarım";
+    int okunmamis = Model.Count(u => !u.OkunduMu);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-1">
+    <h2 class="mb-0">🔔 Uyarılarım</h2>
+    <a asp-action="Tercihler" class="btn btn-outline-secondary btn-sm">⚙️ Bildirim tercihleri</a>
+</div>
+<p class="text-muted">Yaklaşan sulama, gübreleme ve yağış uyarılarınız. Sistem her 10 dakikada bir otomatik kontrol eder.</p>
+
+@if (TempData["Bilgi"] is string bilgi)
+{
+    <div class="alert alert-success py-2">@bilgi</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger py-2">@hata</div>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz uyarınız yok.</p>
+}
+else
+{
+    @if (okunmamis > 0)
+    {
+        <form asp-action="TumunuOkundu" method="post" class="mb-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary">✓ Tümünü okundu işaretle (@okunmamis)</button>
+        </form>
+    }
+
+    <div class="list-group">
+        @foreach (var u in Model)
+        {
+            string ikon = u.Tur switch { "Gübreleme" => "🌱", "Yağış" => "🌧", _ => "💧" };
+
+            <div class="list-group-item d-flex justify-content-between align-items-start @(u.OkunduMu ? "text-muted" : "list-group-item-warning")">
+                <div>
+                    <div>
+                        @ikon <strong>@u.Tur</strong>
+                        @if (!u.OkunduMu)
+                        {
+                            <span class="badge bg-danger ms-1">Yeni</span>
+                        }
+                    </div>
+                    <div>@u.Mesaj</div>
+                    <small class="text-muted">
+                        Oluşturma: @u.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")
+                        @if (u.OlayZamani is DateTime zaman)
+                        {
+                            <span> · İş zamanı: @zaman.ToString("dd.MM.yyyy HH:mm")</span>
+                        }
+                    </small>
+                </div>
+                @if (!u.OkunduMu)
+                {
+                    <form asp-action="Okundu" method="post">
+                        <input type="hidden" name="id" value="@u.UyariId" />
+                        <button type="submit" class="btn btn-sm btn-outline-success">Okundu</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+}

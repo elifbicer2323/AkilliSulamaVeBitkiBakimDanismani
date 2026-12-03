@@ -9,6 +9,10 @@ public class Uyari
     public DateTime OlusturmaTarihi { get; set; }
     public bool OkunduMu { get; set; }
 
+    // 11. HAFTA: Uyarı türü ve ilgili işin zamanı
+    public string Tur { get; set; } = "Sulama";          // "Sulama", "Gübreleme" veya "Yağış"
+    public DateTime? OlayZamani { get; set; }            // Hatırlatılan işin tarihi + saati
+
     public Kullanici Kullanici { get; set; } = null!;
     public SulamaPlani SulamaPlani { get; set; } = null!;
 }

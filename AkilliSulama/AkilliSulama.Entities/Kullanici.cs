@@ -22,4 +22,7 @@ public class Kullanici
     // Bir kullanıcının birden çok parseli ve uyarısı olur (1-N)
     public ICollection<Parsel> Parseller { get; set; } = new List<Parsel>();
     public ICollection<Uyari> Uyarilar { get; set; } = new List<Uyari>();
+
+    // Her kullanıcının en fazla bir bildirim tercihi kaydı olur (1-1)
+    public BildirimTercihi? BildirimTercihi { get; set; }
 }

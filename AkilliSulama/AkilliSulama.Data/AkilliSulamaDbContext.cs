@@ -13,6 +13,7 @@ public class AkilliSulamaDbContext : DbContext
     public DbSet<Bitki> Bitkiler => Set<Bitki>();
     public DbSet<SulamaPlani> SulamaPlanlari => Set<SulamaPlani>();
     public DbSet<Uyari> Uyarilar => Set<Uyari>();
+    public DbSet<BildirimTercihi> BildirimTercihleri => Set<BildirimTercihi>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -100,13 +101,31 @@ public class AkilliSulamaDbContext : DbContext
         // ---------- UYARI ----------
         modelBuilder.Entity<Uyari>(e =>
         {
-            e.ToTable("Uyarilar");
+            e.ToTable("Uyarilar", t =>
+                t.HasCheckConstraint("CK_Uyari_Tur", "[Tur] IN (N'Sulama', N'Gübreleme', N'Yağış')"));
             e.Property(x => x.Mesaj).IsRequired().HasMaxLength(250);
+            e.Property(x => x.Tur).IsRequired().HasMaxLength(20).HasDefaultValue("Sulama");
             e.HasOne(x => x.SulamaPlani).WithMany(p => p.Uyarilar)
              .HasForeignKey(x => x.SulamaPlaniId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Kullanici).WithMany(k => k.Uyarilar)
              .HasForeignKey(x => x.KullaniciId).OnDelete(DeleteBehavior.NoAction);
             e.HasIndex(x => new { x.KullaniciId, x.OkunduMu });
+
+            // KURAL: Aynı plan + aynı tür + aynı zaman için İKİNCİ uyarı oluşamaz (gereksiz uyarı önleme)
+            e.HasIndex(x => new { x.SulamaPlaniId, x.Tur, x.OlayZamani })
+             .IsUnique()
+             .HasFilter("[OlayZamani] IS NOT NULL");
+        });
+
+        // ---------- BİLDİRİM TERCİHİ (Kullanici ile 1-1) ----------
+        modelBuilder.Entity<BildirimTercihi>(e =>
+        {
+            e.ToTable("BildirimTercihleri", t =>
+                t.HasCheckConstraint("CK_Tercih_Saat", "[KacSaatOnce] BETWEEN 1 AND 24"));
+            e.HasKey(x => x.KullaniciId);
+            e.HasOne(x => x.Kullanici).WithOne(k => k.BildirimTercihi)
+             .HasForeignKey<BildirimTercihi>(x => x.KullaniciId)
+             .OnDelete(DeleteBehavior.Cascade);
         });
 
         OrnekVeriEkle(modelBuilder);

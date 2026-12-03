@@ -12,7 +12,7 @@ public record PlanOnerisi(
     List<string> UygulananKurallar);
 
 // Takvimdeki bir satır: hangi gün, ne yapılacak, ne kadar
-public record TakvimOlayi(DateTime Tarih, TimeOnly Saat, string Tur, string BitkiAd, string ParselAd, string Miktar, string? HavaNotu = null);
+public record TakvimOlayi(DateTime Tarih, TimeOnly Saat, string Tur, string BitkiAd, string ParselAd, string Miktar, string? HavaNotu = null, int PlanId = 0);
 // KURAL TABANLI PLAN: bitki türü + toprak + mevsim -> sulama/gübre planı
 public static class PlanHesaplayici
 {
@@ -85,10 +85,10 @@ public static class PlanHesaplayici
             int fark = (gun - plan.BaslangicTarihi.Date).Days;
 
             if (fark % plan.KacGundeBir == 0)
-                liste.Add(new TakvimOlayi(gun, plan.SulamaSaati, "Sulama", bitkiAd, parselAd, $"{plan.SuMiktari:0.#} L"));
+                liste.Add(new TakvimOlayi(gun, plan.SulamaSaati, "Sulama", bitkiAd, parselAd, $"{plan.SuMiktari:0.#} L", PlanId: plan.SulamaPlaniId));
 
             if (plan.GubreAraligiGun is int g && g > 0 && fark % g == 0)
-                liste.Add(new TakvimOlayi(gun, plan.SulamaSaati, "Gübreleme", bitkiAd, parselAd, $"{plan.GubreMiktariGram:0.#} g"));
+                liste.Add(new TakvimOlayi(gun, plan.SulamaSaati, "Gübreleme", bitkiAd, parselAd, $"{plan.GubreMiktariGram:0.#} g", PlanId: plan.SulamaPlaniId));
         }
         return liste;
     }
