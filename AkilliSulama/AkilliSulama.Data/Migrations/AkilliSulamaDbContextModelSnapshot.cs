@@ -440,6 +440,53 @@ namespace AkilliSulama.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AkilliSulama.Entities.SulamaKaydi", b =>
+                {
+                    b.Property<int>("SulamaKaydiId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SulamaKaydiId"));
+
+                    b.Property<decimal>("GerceklesenMiktar")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<DateTime>("KayitZamani")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Not")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal>("PlanlananMiktar")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<int>("SulamaPlaniId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Tur")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("SulamaKaydiId");
+
+                    b.HasIndex("SulamaPlaniId", "Tarih", "Tur")
+                        .IsUnique();
+
+                    b.ToTable("SulamaKayitlari", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Kayit_Miktar", "[PlanlananMiktar] >= 0 AND [GerceklesenMiktar] >= 0");
+
+                            t.HasCheckConstraint("CK_Kayit_Tur", "[Tur] IN (N'Sulama', N'Gübreleme', N'Atlandı')");
+                        });
+                });
+
             modelBuilder.Entity("AkilliSulama.Entities.SulamaPlani", b =>
                 {
                     b.Property<int>("SulamaPlaniId")
@@ -668,6 +715,17 @@ namespace AkilliSulama.Data.Migrations
                     b.Navigation("Kullanici");
                 });
 
+            modelBuilder.Entity("AkilliSulama.Entities.SulamaKaydi", b =>
+                {
+                    b.HasOne("AkilliSulama.Entities.SulamaPlani", "SulamaPlani")
+                        .WithMany("Kayitlar")
+                        .HasForeignKey("SulamaPlaniId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SulamaPlani");
+                });
+
             modelBuilder.Entity("AkilliSulama.Entities.SulamaPlani", b =>
                 {
                     b.HasOne("AkilliSulama.Entities.Bitki", "Bitki")
@@ -724,6 +782,8 @@ namespace AkilliSulama.Data.Migrations
 
             modelBuilder.Entity("AkilliSulama.Entities.SulamaPlani", b =>
                 {
+                    b.Navigation("Kayitlar");
+
                     b.Navigation("Uyarilar");
                 });
 #pragma warning restore 612, 618

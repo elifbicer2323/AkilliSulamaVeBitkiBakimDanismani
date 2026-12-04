@@ -1,0 +1,167 @@
+﻿@model AkilliSulama.Business.RaporOzeti
+@{
+    ViewData["Title"] = "Geçmiş ve Bakım Raporu";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var etiketler = Model.Gunluk.Select(g => g.Gun.ToString("dd.MM")).ToList();
+    var planlanan = Model.Gunluk.Select(g => g.Planlanan).ToList();
+    var gerceklesen = Model.Gunluk.Select(g => g.Gerceklesen).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+    <h2 class="mb-0">📊 Geçmiş ve Bakım Raporu</h2>
+    <div class="d-flex gap-2">
+        @foreach (var g in new[] { 7, 30, 90 })
+        {
+            <a asp-action="Index" asp-route-gun="@g"
+               class="btn btn-sm @(Model.GunSayisi == g ? "btn-success" : "btn-outline-success")">Son @g gün</a>
+        }
+        <a asp-action="Csv" asp-route-gun="@Model.GunSayisi" class="btn btn-sm btn-outline-secondary">📥 CSV indir</a>
+    </div>
+</div>
+<p class="text-muted">@Model.Baslangic.ToString("dd MMMM yyyy", tr) – @Model.Bitis.ToString("dd MMMM yyyy", tr)</p>
+
+@if (TempData["Bilgi"] is string bilgi)
+{
+    <div class="alert alert-success py-2">@bilgi</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger py-2">@hata</div>
+}
+
+@* DÖNEMSEL ÖZET *@
+<div class="alert alert-info">📝 @Model.OzetMetni</div>
+
+@if (Model.EksikKayitSayisi > 0)
+{
+    <div class="alert alert-warning py-2">
+        ⚠️ <strong>Eksik veri:</strong> Planlanan @Model.PlanlananIsSayisi işin @Model.EksikKayitSayisi tanesi kaydedilmemiş
+        (kayıt uyumu %@Model.UyumYuzde.ToString("0.#", tr)). Takvimim sayfasından yapılan işleri kaydedin.
+    </div>
+}
+
+@* METRİK KARTLARI *@
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="fs-3">@Model.ToplamSu.ToString("0.#", tr) L</div>
+                <small class="text-muted">Kullanılan su</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100 border-success">
+            <div class="card-body">
+                <div class="fs-3 text-success">@Model.Tasarruf.ToString("0.#", tr) L</div>
+                <small class="text-muted">Su tasarrufu (%@Model.TasarrufYuzde.ToString("0.#", tr))</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="fs-3">@Model.SulamaSayisi / @Model.AtlananSayisi</div>
+                <small class="text-muted">Sulama / yağışla atlanan</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="fs-3">%@Model.UyumYuzde.ToString("0.#", tr)</div>
+                <small class="text-muted">Kayıt uyumu (@Model.GubrelemeSayisi gübreleme)</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* SU KULLANIM GRAFİĞİ *@
+<div class="card mb-3">
+    <div class="card-header">💧 Günlük su kullanımı (litre)</div>
+    <div class="card-body">
+        @if (Model.Kayitlar.Any())
+        {
+            <canvas id="suGrafigi" height="110"></canvas>
+        }
+        else
+        {
+            <p class="text-muted mb-0">Bu dönemde kayıt olmadığı için grafik yok.</p>
+        }
+    </div>
+</div>
+
+@* BİTKİ BAZINDA ÖZET *@
+<h5>Bitki bazında özet</h5>
+<table class="table table-sm">
+    <thead><tr><th>Bitki</th><th>Parsel</th><th class="text-end">Sulama</th><th class="text-end">Atlanan</th><th class="text-end">Kullanılan su</th><th class="text-end">Tasarruf</th></tr></thead>
+    <tbody>
+        @foreach (var b in Model.Bitkiler)
+        {
+            <tr>
+                <td>@b.BitkiAd</td>
+                <td>@b.ParselAd</td>
+                <td class="text-end">@b.SulamaSayisi</td>
+                <td class="text-end">@b.AtlananSayisi</td>
+                <td class="text-end">@b.ToplamSu.ToString("0.#", tr) L</td>
+                <td class="text-end text-success">@b.Tasarruf.ToString("0.#", tr) L</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@* GEÇMİŞ KAYITLAR (son 15) *@
+<h5 class="mt-3">Son kayıtlar</h5>
+<table class="table table-sm small">
+    <thead><tr><th>Tarih</th><th>Bitki</th><th>İşlem</th><th class="text-end">Planlanan</th><th class="text-end">Gerçekleşen</th><th>Not</th></tr></thead>
+    <tbody>
+        @foreach (var k in Model.Kayitlar.OrderByDescending(k => k.Tarih).Take(15))
+        {
+            <tr class="@(k.Tur == "Atlandı" ? "table-info" : k.Tur == "Gübreleme" ? "table-warning" : "")">
+                <td>@k.Tarih.ToString("dd.MM.yyyy")</td>
+                <td>@k.SulamaPlani.Bitki.Ad</td>
+                <td>@(k.Tur == "Atlandı" ? "🌧" : k.Tur == "Gübreleme" ? "🌱" : "💧") @k.Tur</td>
+                <td class="text-end">@k.PlanlananMiktar.ToString("0.#", tr)</td>
+                <td class="text-end">@k.GerceklesenMiktar.ToString("0.#", tr)</td>
+                <td>@k.Not</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (User.IsInRole("Yonetici"))
+{
+    <form asp-action="OrnekVeri" method="post" class="mt-3">
+        <button type="submit" class="btn btn-sm btn-outline-secondary">🧪 Son 30 gün için örnek (sentetik) geçmiş oluştur</button>
+        <span class="form-text ms-2">Sadece yönetici – demo amaçlı</span>
+    </form>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const tuval = document.getElementById('suGrafigi');
+        if (tuval) {
+            new Chart(tuval, {
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(etiketler)),
+                    datasets: [
+                        {
+                            type: 'bar', label: 'Gerçekleşen (L)', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(gerceklesen)),
+                            backgroundColor: 'rgba(25, 135, 84, 0.7)'
+                        },
+                        {
+                            type: 'line', label: 'Planlanan (L)', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(planlanan)),
+                            borderColor: 'rgba(108, 117, 125, 1)', borderDash: [5, 4], pointRadius: 0, tension: 0.2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true, title: { display: true, text: 'Litre' } } },
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+    </script>
+}

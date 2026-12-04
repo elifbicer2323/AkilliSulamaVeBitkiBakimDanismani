@@ -14,6 +14,7 @@ public static class IsKatmaniServiceExtensions
         services.AddScoped<BitkiServisi>();
         services.AddScoped<PlanServisi>();
         services.AddScoped<UyariServisi>();
+        services.AddScoped<RaporServisi>();
         return services;
     }
 }

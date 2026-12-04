@@ -14,6 +14,7 @@ public static class DataServiceExtensions
         services.AddScoped<BitkiRepository>();
         services.AddScoped<PlanRepository>();
         services.AddScoped<UyariRepository>();
+        services.AddScoped<KayitRepository>();
         return services;
         
     }

@@ -7,6 +7,14 @@
 
 <h2 class="mb-1">Takvimim</h2>
 <p class="text-muted">Önümüzdeki 7 günün sulama ve gübreleme işleri (bütün parselleriniz).</p>
+@if (TempData["Bilgi"] is string bilgi)
+{
+    <div class="alert alert-success py-2">@bilgi</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger py-2">@hata</div>
+}
 
 @* HAVA DURUMU DURUMU: API başarısızsa uyarı, başarılıysa bilgi *@
 @if (!string.IsNullOrEmpty(havaMesaji))
@@ -55,6 +63,20 @@ else
                             else
                             {
                                 @o.Miktar
+                            }
+                        </td>
+                        <td class="text-end" style="width:150px">
+                            @if (o.Tarih.Date <= DateTime.Today && o.PlanId > 0)
+                            {
+                                <form asp-controller="Rapor" asp-action="Kaydet" method="post" class="d-inline">
+                                    <input type="hidden" name="planId" value="@o.PlanId" />
+                                    <input type="hidden" name="tarih" value="@o.Tarih.ToString("yyyy-MM-dd")" />
+                                    <input type="hidden" name="tur" value="@(ertelendi ? "Atlandı" : o.Tur)" />
+                                    <input type="hidden" name="donus" value="/Plan/Takvim" />
+                                    <button type="submit" class="btn btn-sm @(ertelendi ? "btn-outline-info" : "btn-outline-success")">
+                                        @(ertelendi ? "Atlandı olarak kaydet" : "✓ Yapıldı")
+                                    </button>
+                                </form>
                             }
                         </td>
                     </tr>

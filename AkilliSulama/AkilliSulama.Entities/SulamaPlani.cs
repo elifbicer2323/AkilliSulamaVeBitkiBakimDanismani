@@ -21,4 +21,5 @@ public class SulamaPlani
 
     public Bitki Bitki { get; set; } = null!;
     public ICollection<Uyari> Uyarilar { get; set; } = new List<Uyari>();
+    public ICollection<SulamaKaydi> Kayitlar { get; set; } = new List<SulamaKaydi>();
 }

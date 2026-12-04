@@ -14,6 +14,7 @@ public class AkilliSulamaDbContext : DbContext
     public DbSet<SulamaPlani> SulamaPlanlari => Set<SulamaPlani>();
     public DbSet<Uyari> Uyarilar => Set<Uyari>();
     public DbSet<BildirimTercihi> BildirimTercihleri => Set<BildirimTercihi>();
+    public DbSet<SulamaKaydi> SulamaKayitlari => Set<SulamaKaydi>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -128,6 +129,25 @@ public class AkilliSulamaDbContext : DbContext
              .OnDelete(DeleteBehavior.Cascade);
         });
 
+
+        // ---------- SULAMA KAYDI (geçmiş) ----------
+        modelBuilder.Entity<SulamaKaydi>(e =>
+        {
+            e.ToTable("SulamaKayitlari", t =>
+            {
+                t.HasCheckConstraint("CK_Kayit_Tur", "[Tur] IN (N'Sulama', N'Gübreleme', N'Atlandı')");
+                t.HasCheckConstraint("CK_Kayit_Miktar", "[PlanlananMiktar] >= 0 AND [GerceklesenMiktar] >= 0");
+            });
+            e.Property(x => x.Tur).IsRequired().HasMaxLength(20);
+            e.Property(x => x.PlanlananMiktar).HasPrecision(8, 2);
+            e.Property(x => x.GerceklesenMiktar).HasPrecision(8, 2);
+            e.Property(x => x.Not).HasMaxLength(200);
+            e.HasOne(x => x.SulamaPlani).WithMany(p => p.Kayitlar)
+             .HasForeignKey(x => x.SulamaPlaniId).OnDelete(DeleteBehavior.Cascade);
+
+            // KURAL: Aynı plan + aynı gün + aynı tür için tek kayıt (çift kayıt = yanlış rapor)
+            e.HasIndex(x => new { x.SulamaPlaniId, x.Tarih, x.Tur }).IsUnique();
+        });
         OrnekVeriEkle(modelBuilder);
     }
 
