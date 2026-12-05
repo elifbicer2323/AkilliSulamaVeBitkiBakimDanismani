@@ -1,68 +1,135 @@
 ﻿@{
     ViewData["Title"] = "Ana Sayfa";
     var bugun = ViewBag.Bugun as List<AkilliSulama.Business.TakvimOlayi>;
+    var saat = DateTime.Now.Hour;
+    string selam = saat < 12 ? "Günaydın" : saat < 18 ? "İyi günler" : "İyi akşamlar";
 }
 
-<div class="text-center mb-4">
-    <h1 class="display-6">🌱 Akıllı Sulama ve Bitki Bakım Danışmanı</h1>
-    <p class="lead">Parsellerinizi ve bitkilerinizi kaydedin; sistem size uygun sulama ve gübreleme planını çıkarsın.</p>
-</div>
+@* ===== KARŞILAMA ALANI ===== *@
+<section class="hero mb-4">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <p class="mb-1">@selam, @User.Identity.Name 👋</p>
+    }
+    <h1 class="mb-2">Akıllı Sulama ve Bitki Bakım Danışmanı</h1>
+    <p class="mb-4">
+        Parsellerinizi ve bitkilerinizi kaydedin; sistem toprak, mevsim ve hava durumuna göre
+        size uygun sulama ve gübreleme planını çıkarsın.
+    </p>
+
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-light btn-lg me-2">Giriş Yap</a>
+        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-light btn-lg">Kayıt Ol</a>
+    }
+    else
+    {
+        <a asp-controller="Plan" asp-action="Takvim" class="btn btn-light btn-lg me-2">📅 Haftalık takvim</a>
+        <a asp-controller="Parsel" asp-action="Index" class="btn btn-outline-light btn-lg">🗺️ Parsellerim</a>
+    }
+</section>
 
 @if (User.Identity?.IsAuthenticated != true)
 {
-    <div class="text-center">
-        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-success btn-lg me-2">Giriş Yap</a>
-        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-success btn-lg">Kayıt Ol</a>
+    @* Giriş yapmamış kullanıcıya özellikleri tanıt *@
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="stat-kart">
+                <div class="ikon ikon-yesil">💧</div>
+                <div><strong>Akıllı plan</strong><div class="etiket">Toprak ve mevsime göre sulama ve gübreleme</div></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-kart">
+                <div class="ikon ikon-mavi">🌦️</div>
+                <div><strong>Hava durumu</strong><div class="etiket">Yağmur varsa sulama otomatik ertelenir</div></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-kart">
+                <div class="ikon ikon-sari">📊</div>
+                <div><strong>Su tasarrufu</strong><div class="etiket">Ne kadar su tasarruf ettiğinizi görün</div></div>
+            </div>
+        </div>
     </div>
 }
 else
 {
-    <div class="row text-center mb-4">
-        <div class="col-md-4 mb-2">
-            <div class="card">
-                <div class="card-body">
-                    <div class="display-6">@ViewBag.ParselSayisi</div><div class="text-muted">Parsel</div>
-                </div>
+    @* ===== İSTATİSTİK KARTLARI ===== *@
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-kart">
+                <div class="ikon ikon-yesil">🗺️</div>
+                <div><div class="sayi">@ViewBag.ParselSayisi</div><div class="etiket">Parsel</div></div>
             </div>
         </div>
-        <div class="col-md-4 mb-2">
-            <div class="card">
-                <div class="card-body">
-                    <div class="display-6">@ViewBag.BitkiSayisi</div><div class="text-muted">Bitki kaydı</div>
-                </div>
+        <div class="col-md-4">
+            <div class="stat-kart">
+                <div class="ikon ikon-mavi">🌿</div>
+                <div><div class="sayi">@ViewBag.BitkiSayisi</div><div class="etiket">Bitki kaydı</div></div>
             </div>
         </div>
-        <div class="col-md-4 mb-2">
-            <div class="card">
-                <div class="card-body">
-                    <div class="display-6">@(bugun?.Count ?? 0)</div><div class="text-muted">Bugünkü iş</div>
-                </div>
+        <div class="col-md-4">
+            <div class="stat-kart">
+                <div class="ikon ikon-sari">📋</div>
+                <div><div class="sayi">@(bugun?.Count ?? 0)</div><div class="etiket">Bugünkü iş</div></div>
             </div>
         </div>
     </div>
 
-    <h4>Bugün yapılacaklar</h4>
-    @if (bugun is null || bugun.Count == 0)
-    {
-        <p class="text-muted">Bugün için iş yok. Bitkileriniz için <a asp-controller="Parsel" asp-action="Index">Parsellerim</a> sayfasından plan oluşturabilirsiniz.</p>
-    }
-    else
-    {
-        <table class="table">
-            <tbody>
-                @foreach (var o in bugun)
-                {
-                    <tr class="@(o.Tur == "Gübreleme" ? "table-warning" : "")">
-                        <td style="width:80px">@o.Saat.ToString("HH:mm")</td>
-                        <td style="width:140px">@(o.Tur == "Sulama" ? "💧" : "🌱") @o.Tur</td>
-                        <td>@o.BitkiAd <span class="text-muted">(@o.ParselAd)</span></td>
-                        <td class="text-end">@o.Miktar</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
+    @* ===== BUGÜN YAPILACAKLAR ===== *@
+    <div class="card mb-4">
+        <div class="card-header">📌 Bugün yapılacaklar · @DateTime.Today.ToString("dd MMMM dddd", new System.Globalization.CultureInfo("tr-TR"))</div>
+        <div class="card-body p-0">
+            @if (bugun is null || bugun.Count == 0)
+            {
+                <p class="text-muted m-3">
+                    Bugün için iş yok 🎉 Bitkileriniz için
+                    <a asp-controller="Parsel" asp-action="Index">Parsellerim</a> sayfasından plan oluşturabilirsiniz.
+                </p>
+            }
+            else
+            {
+                <table class="table mb-0">
+                    <tbody>
+                        @foreach (var o in bugun)
+                        {
+                            bool ertelendi = o.Tur == "Sulama (ertelendi)";
+                            string ikon = o.Tur == "Gübreleme" ? "🌱" : ertelendi ? "🌧" : "💧";
+                            <tr class="@(o.Tur == "Gübreleme" ? "table-warning" : ertelendi ? "table-info" : "")">
+                                <td style="width:80px"><strong>@o.Saat.ToString("HH:mm")</strong></td>
+                                <td style="width:180px">@ikon @o.Tur</td>
+                                <td>@o.BitkiAd <span class="text-muted">(@o.ParselAd)</span></td>
+                                <td class="text-end"><span class="badge text-bg-light fs-6">@o.Miktar</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
 
-    <a asp-controller="Parsel" asp-action="Index" class="btn btn-success me-2">Parsellerim</a>
-    <a asp-controller="Plan" asp-action="Takvim" class="btn btn-outline-success">Haftalık takvim</a>
+    @* ===== HIZLI ERİŞİM ===== *@
+    <div class="row g-3">
+        <div class="col-6 col-md-3">
+            <a asp-controller="Parsel" asp-action="Index" class="text-decoration-none">
+                <div class="stat-kart"><div class="ikon ikon-yesil">🗺️</div><strong>Parsellerim</strong></div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a asp-controller="Plan" asp-action="Takvim" class="text-decoration-none">
+                <div class="stat-kart"><div class="ikon ikon-mavi">📅</div><strong>Takvimim</strong></div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a asp-controller="Uyari" asp-action="Index" class="text-decoration-none">
+                <div class="stat-kart"><div class="ikon ikon-sari">🔔</div><strong>Uyarılar</strong></div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a asp-controller="Rapor" asp-action="Index" class="text-decoration-none">
+                <div class="stat-kart"><div class="ikon ikon-yesil">📊</div><strong>Rapor</strong></div>
+            </a>
+        </div>
+    </div>
 }

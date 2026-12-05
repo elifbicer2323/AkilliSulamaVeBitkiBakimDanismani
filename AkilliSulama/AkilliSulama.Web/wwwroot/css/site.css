@@ -1,31 +1,278 @@
+/* ===== AKILLI SULAMA – TEMA ===== */
+:root {
+    --as-yesil: #2e7d32;
+    --as-yesil-koyu: #1b5e20;
+    --as-yesil-acik: #e8f5e9;
+    --as-mavi: #0277bd;
+    --as-mavi-acik: #e1f5fe;
+    --as-zemin: #f3f7f2;
+    --as-yazi: #263238;
+    --as-golge: 0 4px 16px rgba(27, 94, 32, 0.08);
+    --as-kose: 14px;
+}
+
 html {
-  font-size: 14px;
+    font-size: 15px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+    background: var(--as-zemin);
+    color: var(--as-yazi);
+    margin-bottom: 70px;
 }
 
+h1, h2, h3, h4, h5 {
+    font-weight: 800;
+    color: var(--as-yesil-koyu);
+}
+
+/* ===== ÜST MENÜ ===== */
+header .navbar {
+    background: linear-gradient(90deg, var(--as-yesil-koyu), var(--as-yesil) 60%, #43a047) !important;
+    border-bottom: none !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+}
+
+header .navbar-brand {
+    color: #fff !important;
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: 0.3px;
+}
+
+    header .navbar-brand::before {
+        content: "🌱 ";
+    }
+
+header .navbar .nav-link.text-dark,
+header .navbar .btn-link.text-dark {
+    color: rgba(255, 255, 255, 0.88) !important;
+    border-radius: 8px;
+    padding: 0.4rem 0.75rem !important;
+    transition: background 0.15s;
+}
+
+    header .navbar .nav-link.text-dark:hover,
+    header .navbar .btn-link.text-dark:hover,
+    header .navbar .nav-link.fw-bold {
+        color: #fff !important;
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+header .navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+header .navbar-toggler-icon {
+    filter: invert(1);
+}
+
+/* ===== KARTLAR ===== */
+.card {
+    border: none;
+    border-radius: var(--as-kose);
+    box-shadow: var(--as-golge);
+}
+
+.card-header {
+    background: var(--as-yesil-acik);
+    border-bottom: none;
+    font-weight: 700;
+    border-radius: var(--as-kose) var(--as-kose) 0 0 !important;
+}
+
+/* ===== TABLOLAR ===== */
+.table {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--as-golge);
+}
+
+    .table > thead th {
+        background: var(--as-yesil-acik);
+        color: var(--as-yesil-koyu);
+        font-weight: 700;
+        border-bottom: none;
+    }
+
+    .table td, .table th {
+        padding: 0.65rem 0.8rem;
+        vertical-align: middle;
+    }
+
+.card .table {
+    box-shadow: none;
+}
+
+/* ===== BUTONLAR ===== */
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-success {
+    --bs-btn-bg: var(--as-yesil);
+    --bs-btn-border-color: var(--as-yesil);
+    --bs-btn-hover-bg: var(--as-yesil-koyu);
+    --bs-btn-hover-border-color: var(--as-yesil-koyu);
+    --bs-btn-active-bg: var(--as-yesil-koyu);
+    --bs-btn-active-border-color: var(--as-yesil-koyu);
+}
+
+.btn-outline-success {
+    --bs-btn-color: var(--as-yesil);
+    --bs-btn-border-color: var(--as-yesil);
+    --bs-btn-hover-bg: var(--as-yesil);
+    --bs-btn-hover-border-color: var(--as-yesil);
+    --bs-btn-active-bg: var(--as-yesil-koyu);
+}
+
+/* ===== UYARI KUTULARI, LİSTELER, FORMLAR ===== */
+.alert {
+    border: none;
+    border-radius: 12px;
+    box-shadow: var(--as-golge);
+}
+
+.list-group {
+    border-radius: var(--as-kose);
+    box-shadow: var(--as-golge);
+}
+
+.list-group-item {
+    border-color: #eef2ee;
+}
+
+.form-control, .form-select {
+    border-radius: 10px;
+}
+
+    .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-select:focus, .form-check-input:focus {
+        border-color: #66bb6a;
+        box-shadow: 0 0 0 0.25rem rgba(46, 125, 50, 0.25);
+    }
+
+.form-check-input:checked {
+    background-color: var(--as-yesil);
+    border-color: var(--as-yesil);
+}
+
+.badge {
+    border-radius: 8px;
+}
+
+/* ===== ANA SAYFA ===== */
+.hero {
+    background: linear-gradient(135deg, var(--as-yesil-koyu), var(--as-yesil) 55%, var(--as-mavi));
+    color: #fff;
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 10px 30px rgba(27, 94, 32, 0.25);
+    position: relative;
+    overflow: hidden;
+}
+
+    .hero h1 {
+        color: #fff;
+        font-size: 2.2rem;
+    }
+
+    .hero p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.1rem;
+    }
+
+    .hero::after {
+        content: "💧";
+        position: absolute;
+        right: 2rem;
+        bottom: -1rem;
+        font-size: 8rem;
+        opacity: 0.15;
+    }
+
+    .hero .btn-light {
+        color: var(--as-yesil-koyu);
+    }
+
+.stat-kart {
+    border-radius: var(--as-kose);
+    padding: 1.4rem;
+    background: #fff;
+    box-shadow: var(--as-golge);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+}
+
+    .stat-kart .ikon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.7rem;
+    }
+
+    .stat-kart .sayi {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--as-yazi);
+    }
+
+    .stat-kart .etiket {
+        color: #6b7b6e;
+        font-size: 0.95rem;
+    }
+
+.ikon-yesil {
+    background: var(--as-yesil-acik);
+}
+
+.ikon-mavi {
+    background: var(--as-mavi-acik);
+}
+
+.ikon-sari {
+    background: #fff8e1;
+}
+
+/* ===== ALT BİLGİ ===== */
+.footer {
+    background: #fff;
+    border-top: 1px solid #e3ebe3 !important;
+}
+
+/* Bootstrap form-floating (şablondan) */
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+    color: var(--bs-secondary-color);
+    text-align: end;
 }
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    text-align: start;
 }
+    /* ===== LİNKLER ===== */
+    a {
+        color: var(--as-yesil);
+    }
+
+        a:hover {
+            color: var(--as-yesil-koyu);
+        }
+
