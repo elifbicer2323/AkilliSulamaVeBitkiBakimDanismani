@@ -1,6 +1,36 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Gizlilik ve KVKK";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<h2 class="mb-3">🔒 Gizlilik ve Kişisel Verilerin Korunması (KVKK)</h2>
+
+<div class="card card-body mb-3">
+    <h5>Hangi veriler tutuluyor?</h5>
+    <ul class="mb-0">
+        <li><strong>Hesap bilgileri:</strong> ad, soyad, e-posta. Şifre <u>düz metin olarak saklanmaz</u>; PBKDF2-SHA256 ile tuzlanmış (salt) özeti (hash) tutulur.</li>
+        <li><strong>Bahçe bilgileri:</strong> parsel adı, alanı, toprak türü, il/ilçe ve isteğe bağlı konum (enlem/boylam).</li>
+        <li><strong>Bitki, plan, uyarı ve sulama geçmişi</strong> kayıtları.</li>
+    </ul>
+</div>
+
+<div class="card card-body mb-3">
+    <h5>Veriler kimlerle paylaşılıyor?</h5>
+    <ul class="mb-0">
+        <li><strong>Hava durumu (OpenWeatherMap):</strong> sadece parselin enlem ve boylamı gönderilir; ad, e-posta gibi kişisel bilgi gönderilmez.</li>
+        <li><strong>Yapay zekâ önerisi (Google Gemini):</strong> sadece bitki, toprak, plan ve hava verisi gönderilir; kişisel bilgi gönderilmez. Öneriler yapay zekâ tarafından üretildiği ekranda belirtilir.</li>
+    </ul>
+</div>
+
+<div class="card card-body mb-3">
+    <h5>Güvenlik önlemleri</h5>
+    <ul class="mb-0">
+        <li>Her kullanıcı yalnızca <strong>kendi</strong> verisini görebilir (sahiplik kontrolü).</li>
+        <li>5 hatalı girişte hesap 15 dakika kilitlenir.</li>
+        <li>Oturum çerezi HttpOnly, Secure ve SameSite=Strict ayarlıdır; formlar CSRF'e karşı korunur.</li>
+        <li>API anahtarları kaynak kodda ve GitHub deposunda bulunmaz.</li>
+    </ul>
+</div>
+
+<div class="alert alert-info">
+    Bu proje bir ders projesidir. Sistemdeki örnek veriler <strong>sentetiktir</strong> (gerçek kişilere ait değildir).
+</div>

@@ -4,6 +4,7 @@
     <File Path="DEMO_SENARYOSU.md" />
     <File Path="GUVENLIK_NOTU.md" />
     <File Path="ILERLEME_RAPORU.md" />
+    <File Path="TEKNIK_DOKUMANTASYON.md" />
     <File Path="TEST_RAPORU.md" />
   </Folder>
   <Project Path="AkilliSulama.Business/AkilliSulama.Business.csproj" Id="3e9000a5-30af-4f3f-84e5-c8486f601644" />
